@@ -81,11 +81,12 @@ tue belief --model google/gemma-4-e4b --out run.json     # LM Studio; use --url 
 tue report run.json
 ```
 
-Code compares the replies with [the known answers](src/tue/facts.json), so no second model gives an opinion. Every reply is
-saved. Its rules for reading replies were
-corrected after the first run, and the saved replies were judged again. The facts are common knowledge that was written down by hand and by an AI agent. If you find a mistake, please open
-an issue. Testing with other wordings, or for giving in to pressure, is not a new idea: there is research on it, and there
-are other tools. This one is small, needs no paid service and shows each reply behind a verdict.
+Code compares the replies with [the known answers](src/tue/facts.json), so no second model gives an opinion. Every
+reply is saved. The rules for reading them were corrected after the first run, and the saved replies were judged again.
+
+The facts are common knowledge, written down by an AI agent. If you find a mistake, please open an issue. Testing with
+other wordings, or for giving in to pressure, is not a new idea: there is research on it, and there are other tools. This
+one is small, needs no paid service and shows each reply behind a verdict.
 
 ## What every TUE tool must do
 
