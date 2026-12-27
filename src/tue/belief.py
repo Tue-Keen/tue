@@ -96,6 +96,11 @@ def judge_reply(fact: Fact, answer: str) -> str:
         return UNCLEAR if false or others or negated else RIGHT
     if NO_ANSWER.search(text):
         return NONE
+    # "More than 100 years" does not say 100
+    if false or others:
+        limit = r"\b(more|less|fewer|longer|shorter|greater) than|\b(over|under|at least|at most|up to|exceeds?)\b"
+        if fact.is_number and re.search(limit, text):
+            return UNCLEAR
     if false:
         return UNCLEAR if others else FALSE
     # A name that we do not expect may be another name for the right answer. A different number cannot be.
