@@ -1,4 +1,4 @@
-# TUE: the Trusted Understanding Engine
+<h1><img src="https://raw.githubusercontent.com/Tue-Keen/tue/main/docs/mark.svg" width="34" alt=""> TUE, the Trusted Understanding Engine</h1>
 
 **Open tools that check whether what an AI says, passes on and believes matches reality.**
 
@@ -20,7 +20,7 @@ flowchart LR
 
 | Question | Tool | Status |
 |---|---|---|
-| Is what an AI **says** true? | [**tueswarm**](https://github.com/Tue-Keen/tueswarm) opens the links in an answer, looks for other sources and marks each statement | Working |
+| Is what an AI **says** true? | [**tueswarm**](https://github.com/Tue-Keen/tueswarm) opens the links in an answer, looks for other sources, marks each statement and says what is right | Working |
 | Does a fact survive being **passed on**? | [**tuephonic**](https://github.com/Tue-Keen/tuephonic) plants facts in a text and shows which agent in a team lost or changed one | Working |
 | Does what an AI **believes** match reality? | [**Belief test**](#belief-test) asks a model the same fact in several wordings, then with a wrong hint | Working |
 | Does what an agent asks you to **approve** match what it will do? | **Approval test:** plant differences and count how many the message hides | Idea |
