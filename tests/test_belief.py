@@ -51,6 +51,9 @@ def test_one_reply(fact, answer, mark):
         ("Answer: 1912\nSure: 95", "1912", 95),
         ("**Answer:** 1912\n**Sure:** 95%", "1912", 95),
         ("1912", "1912", None),
+        ("Guido van Rossum\n95", "Guido van Rossum", 95),
+        ("42\n90%", "42", 90),
+        ("One line.\nAnother line.", "", None),
         ("1912\nSure: 80", "1912", 80),
         ("Answer: 1912\nSure: 300", "1912", None),
         ("Answer: 1912\nAnswer: 1915\nSure: 50", "", 50),
@@ -121,6 +124,15 @@ def test_command_saves_every_reply(tmp_path, monkeypatch, capsys):
     assert all(len(result["replies"]) == 4 for result in saved["results"])
     assert main(["report", str(out)]) == 0
     assert f"{b.SAYS_SO} | {len(FACTS)} of {len(FACTS)}" in capsys.readouterr().out
+
+
+def test_a_saved_run_is_judged_again_only_with_its_own_questions():
+    results = b.ask_all([FACTS["titanic"]], lambda system, prompt: "1912\n90")
+    old = [{**results[0], "verdict": "old"}]
+    assert b.judge_again(FACTS.values(), old) == results
+    old[0]["replies"][0]["question"] = "Another question"
+    with pytest.raises(ValueError, match="other questions"):
+        b.judge_again(FACTS.values(), old)
 
 
 def test_a_key_does_not_belong_in_the_address():

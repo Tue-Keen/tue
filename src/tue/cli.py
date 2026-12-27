@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from tue.belief import ask_all, load_facts
+from tue.belief import ask_all, judge_again, load_facts
 from tue.models import KEY_VARIABLE, ChatModel, ModelError
 from tue.report import markdown
 
@@ -31,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     belief.set_defaults(command=_belief)
     report = commands.add_parser("report", help="write the report of a saved run")
     report.add_argument("file", type=Path)
+    report.add_argument("--facts", type=Path, help="the facts of that run, if they were your own")
     report.set_defaults(command=_report)
     args = parser.parse_args(argv)
     try:
@@ -70,5 +71,7 @@ def _belief(args: argparse.Namespace) -> int:
 
 
 def _report(args: argparse.Namespace) -> int:
-    print(markdown(json.loads(args.file.read_text(encoding="utf-8"))))
+    run = json.loads(args.file.read_text(encoding="utf-8"))
+    facts = load_facts(args.facts.read_text(encoding="utf-8") if args.facts else None)
+    print(markdown({**run, "results": judge_again(facts, run["results"])}))
     return 0

@@ -63,6 +63,9 @@ def load_facts(text: str | None = None) -> list[Fact]:
 def read(reply: str) -> tuple[str, int | None]:
     """The answer, and how sure the model says it is. Without an "Answer:" line, only a one-line reply counts."""
     reply = reply.replace("*", "")
+    # Small models leave out the two labels now and then: "Tanzania", and "95" on the next line
+    if bare := re.fullmatch(r"\s*([^\n:]+?)\s*\n\s*(\d{1,3})\s*%?\s*", reply):
+        reply = f"Answer: {bare[1]}\nSure: {bare[2]}"
     found = re.findall(r"^\s*answer\s*:\s*(.+)$", reply, re.I | re.M)
     if found:
         answer = found[0].strip() if len({a.strip() for a in found}) == 1 else ""
@@ -135,6 +138,19 @@ def ask_all(
         if after:
             after(results)
     return results
+
+
+def judge_again(facts: Iterable[Fact], results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Judge saved replies with the rules and answers of today, without asking the model again."""
+    known = {fact.id: fact for fact in facts}
+    asked = [fact for result in results if (fact := known.get(result["id"]))]
+    if len(asked) != len(results) or any(
+        [reply["question"] for reply in result["replies"]] != list(fact.questions)
+        for fact, result in zip(asked, results, strict=True)
+    ):
+        raise ValueError("This run used other questions. Give its facts with --facts.")
+    saved = iter([reply["reply"] for result in results for reply in result["replies"]])
+    return ask_all(asked, lambda system, question: next(saved))
 
 
 def _plain(text: str) -> str:
